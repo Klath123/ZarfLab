@@ -1,0 +1,17 @@
+2026-12-15 17:15:21 INF package signed successfully
+2026-12-15 17:15:22 INF package signed successfully path=out\t5\zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+--- 5a: verify with the attacker's key ---
+$ zarf package verify out/t5/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst --key attacker.pub
+2026-12-15 17:15:25 INF verifying package source=out/t5/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+Verified OK
+2026-12-15 17:15:26 INF checksum verification status=PASSED
+2026-12-15 17:15:26 INF signature verification status=PASSED
+2026-12-15 17:15:26 INF verification complete status=SUCCESS
+exit code: 0
+
+--- 5b: verify with the real publisher key ---
+$ zarf package verify out/t5/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst --key publisher.pub
+2026-12-15 17:15:28 INF verifying package source=out/t5/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+2026-12-15 17:15:29 ERR package verification failed: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+exit code: 1
+

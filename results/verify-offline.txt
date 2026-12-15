@@ -1,0 +1,38 @@
+$ bash scripts/verify-offline.sh out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst publisher.pub
+[1/5] unpacking out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+[2/5] checking files against checksums.txt
+[3/5] checking checksums.txt against zarf.yaml
+[4/5] looking for an SBOM
+      sboms.tar found
+[5/5] checking the signature
+PASS: out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst matches its checksums and is signed by publisher.pub
+exit code: 0
+
+$ bash scripts/verify-offline.sh out/t3-one-byte.tar.zst publisher.pub
+[1/5] unpacking out/t3-one-byte.tar.zst
+[2/5] checking files against checksums.txt
+images/blobs/sha256/031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+FAIL: a file does not match checksums.txt
+exit code: 1
+
+$ bash scripts/verify-offline.sh out/t4-fixed-checksums.tar.zst publisher.pub
+[1/5] unpacking out/t4-fixed-checksums.tar.zst
+[2/5] checking files against checksums.txt
+[3/5] checking checksums.txt against zarf.yaml
+[4/5] looking for an SBOM
+      sboms.tar found
+[5/5] checking the signature
+FAIL: signature check failed for key publisher.pub
+exit code: 1
+
+$ bash scripts/verify-offline.sh out/t5/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst publisher.pub
+[1/5] unpacking out/t5/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+[2/5] checking files against checksums.txt
+[3/5] checking checksums.txt against zarf.yaml
+[4/5] looking for an SBOM
+      sboms.tar found
+[5/5] checking the signature
+FAIL: signature check failed for key publisher.pub
+exit code: 1
+

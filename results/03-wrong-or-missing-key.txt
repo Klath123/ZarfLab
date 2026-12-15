@@ -1,0 +1,12 @@
+--- 2a: wrong key ---
+$ zarf package verify out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst --key attacker.pub
+2026-12-15 17:14:54 INF verifying package source=out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+2026-12-15 17:14:55 ERR package verification failed: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+exit code: 1
+
+--- 2b: no key given ---
+$ zarf package verify out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+2026-12-15 17:14:57 INF verifying package source=out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+2026-12-15 17:14:57 ERR package verification failed: signature verification failed: package was signed with a key; provide --key to verify: no verification material available
+exit code: 1
+

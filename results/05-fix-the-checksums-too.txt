@@ -1,0 +1,6 @@
+changed images/blobs/sha256/031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e and fixed checksums.txt + aggregateChecksum
+$ zarf package verify out/t4-fixed-checksums.tar.zst --key publisher.pub
+2026-12-15 17:15:12 INF verifying package source=out/t4-fixed-checksums.tar.zst
+2026-12-15 17:15:15 ERR package verification failed: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+exit code: 1
+

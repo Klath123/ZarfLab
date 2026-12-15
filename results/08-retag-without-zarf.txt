@@ -1,0 +1,25 @@
+ghcr.io/ossf/scorecard:v5.7.0-backup
+--- re-point the scorecard tag at alpine ---
+ghcr.io/ossf/scorecard:v5.7.0
+docker.io/library/alpine                        3.19                    83b2b6703a620       3.43MB
+ghcr.io/ossf/scorecard                          v5.7.0                  83b2b6703a620       3.43MB
+docker.io/library/alpine                        3.20                    bf8527eb54c36       3.64MB
+docker.io/library/nginx                         1.29.2-alpine           5e7abcdd20216       22.6MB
+ghcr.io/ossf/scorecard                          v5.7.0-backup           031f8a43c2f22       35.3MB
+
+pod/trusted-scorecard created
+--- what Kubernetes says ---
+image:   ghcr.io/ossf/scorecard:v5.7.0
+imageID: docker.io/library/alpine@sha256:6baf43584bcb78f2e5847d1de515f23499913ac9f12bdf834811a3145eb11ca1
+
+--- what actually ran ---
+--- inside the container ---
+NAME="Alpine Linux"
+ID=alpine
+VERSION_ID=3.19.9
+/scorecard: not found
+
+--- same thing, but the pod asks for the image by DIGEST ---
+pod/pinned-scorecard created
+status: Pending ErrImageNeverPull
+(the swapped tag is not used - the pod does not start instead of running alpine)
