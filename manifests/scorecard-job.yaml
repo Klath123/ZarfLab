@@ -1,0 +1,14 @@
+# Runs `scorecard version` once. No internet needed, so it works in the airgap.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: scorecard-version
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: scorecard
+          image: ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f
+          args: ["version"]

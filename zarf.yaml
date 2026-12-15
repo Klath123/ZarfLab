@@ -1,0 +1,17 @@
+kind: ZarfPackageConfig
+metadata:
+  name: openssf-scorecard
+  description: "OpenSSF Scorecard v5.7.0, packaged with Zarf to test signing, tampering and offline deploy"
+  version: 5.7.0
+
+components:
+  - name: scorecard
+    required: true
+    manifests:
+      - name: scorecard
+        namespace: scorecard
+        files:
+          - manifests/scorecard-job.yaml
+    images:
+      # pinned by digest, not just the tag
+      - "ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f"
