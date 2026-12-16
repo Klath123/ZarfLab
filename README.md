@@ -4,7 +4,7 @@
 
 I wanted to see for myself what protects that package on the way. So I packaged a real OpenSSF project, **[OpenSSF Scorecard](https://github.com/ossf/scorecard) v5.7.0**, signed it, then tried to break it in a few ways and wrote down what Zarf caught and what it didn't.
 
-Everything ran on my laptop: Windows 11, Docker Desktop, a one-node [kind](https://kind.sigs.k8s.io/) cluster, **Zarf v1.1.0** (the current release).
+Everything ran on my laptop: Windows 11, Docker Desktop, a one-node [kind](https://kind.sigs.k8s.io/) cluster, **Zarf v1.1.0**. When **v1.1.1** came out on 2026-12-16, I also checked its official init package with keyless verification (test 9).
 
 The package ([`zarf.yaml`](zarf.yaml)) holds the Scorecard image, pinned by digest, and a small Kubernetes Job that runs `scorecard version`. That command needs no internet, so it works in the airgap.
 
@@ -22,6 +22,10 @@ The package ([`zarf.yaml`](zarf.yaml)) holds the Scorecard image, pinned by dige
 | 7 | **No Zarf:** point the `ghcr.io/ossf/scorecard:v5.7.0` tag on the node at the alpine image | Kubernetes says the pod runs Scorecard. It actually ran Alpine Linux. Nothing noticed | [link](results/08-retag-without-zarf.txt) |
 | 7b | Same, but the pod asks for the image by **digest** | The pod doesn't start (`ErrImageNeverPull`) instead of running alpine | [link](results/08-retag-without-zarf.txt) |
 | - | My own check script on packages 1, 3, 4 and 5 | PASS, FAIL, FAIL, FAIL | [link](results/verify-offline.txt) |
+| 9a | **Zarf v1.1.1:** verify the official init package with no key, using the signer identity pattern from the docs | Pass. Signed by `zarf-dev/zarf/.github/workflows/release.yml@refs/tags/v1.1.1` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
+| 9b | Same, with the exact identity from the v1.1.1 release notes | Pass | [link](results/09-init-v1.1.1-keyless-verify.txt) |
+| 9c | Same, but expect a different signer (`github.com/attacker/zarf/...`) | Refused: `expected SAN value ".../attacker/...", got ".../zarf-dev/zarf/..."` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
+| 9d | 9b with `--log-format json` | Every log line is JSON except a bare `Verified OK` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
 
 ## What I observed
 
@@ -49,6 +53,10 @@ Because I pinned the image by digest, the rewritten image kept the exact same di
 **7. Pinning by digest helps even without Zarf.** In test 7b the same node with the same swapped tag would not run alpine for a pod that asked for the digest. A tag is just a name that can be moved. A digest is the content.
 
 **8. Zarf's webhook got in the way of my "no Zarf" test.** My first try in a normal namespace got rewritten to Zarf's registry and failed, because that image was never in Zarf's registry. I had to label the namespace `zarf.dev/agent=ignore` to show the unprotected case.
+
+**9. Keyless verification checks *who* signed, not just *that* it was signed.** In test 9 there is no key file at all. Zarf checks that the package was signed by a specific GitHub Actions workflow (`zarf-dev/zarf/.github/workflows/release.yml` at tag `v1.1.1`), using the Sigstore trust data built into the binary. When I asked for a different signer it refused and printed both identities. This is the fix for the problem in test 5: the consumer only needs to know the expected identity, which can be published somewhere other than next to the package.
+- The download matched the release's `checksums.txt`, but that file itself has no signature on the release page ([zarf-dev/zarf#2704](https://github.com/zarf-dev/zarf/issues/2704)), so the signed package is what actually ties it to Zarf.
+- With `--log-format json`, one line is still plain text (`Verified OK`). That matters if a script in the air-gapped site parses the logs ([zarf-dev/zarf#5172](https://github.com/zarf-dev/zarf/issues/5172)).
 
 ## How OpenSSF projects publish their releases
 
@@ -99,6 +107,10 @@ kind create cluster --name zarf-lab
 zarf init --confirm
 bash scripts/07-offline-deploy.sh      # turns the node's internet off, then back on
 bash scripts/08-retag-without-zarf.sh
+
+# 5. keyless check of the official v1.1.1 init package (no key needed)
+#    put zarf-init-amd64-v1.1.1.tar.zst + checksums.txt from the v1.1.1 release in one folder
+ZARF=/path/to/zarf-v1.1.1 bash scripts/09-verify-init-v1.1.1.sh /path/to/that/folder
 
 # check any package before deploying (plain sha256sum + zarf signature check)
 bash scripts/verify-offline.sh out/<package>.tar.zst ../keys/publisher.pub

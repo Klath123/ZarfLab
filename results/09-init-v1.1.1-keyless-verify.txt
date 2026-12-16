@@ -1,0 +1,32 @@
+--- zarf version ---
+v1.1.1
+
+--- download matches the release checksums.txt? ---
+yes (cd10814c6b6d579d95e72938058a4e8894400b55a252815b67bea1b92c04396c)
+
+--- 9a: identity pattern from the docs ---
+$ <dir>/zarf_v1.1.1_Windows_amd64.exe package verify <dir>/zarf-init-amd64-v1.1.1.tar.zst --certificate-identity-regexp ^https://github.com/zarf-dev/zarf/.github/workflows/release.yml@refs/tags/ --certificate-oidc-issuer https://token.actions.githubusercontent.com
+2026-12-16 15:01:55 INF verifying package source=<dir>/zarf-init-amd64-v1.1.1.tar.zst
+Verified OK
+2026-12-16 15:01:57 INF checksum verification status=PASSED
+2026-12-16 15:01:57 INF signature verification status=PASSED
+2026-12-16 15:01:57 INF verification complete status=SUCCESS
+exit code: 0
+
+--- 9b: exact identity from the v1.1.1 release notes ---
+$ <dir>/zarf_v1.1.1_Windows_amd64.exe package verify <dir>/zarf-init-amd64-v1.1.1.tar.zst --certificate-identity https://github.com/zarf-dev/zarf/.github/workflows/release.yml@refs/tags/v1.1.1 --certificate-oidc-issuer https://token.actions.githubusercontent.com
+2026-12-16 15:02:00 INF verifying package source=<dir>/zarf-init-amd64-v1.1.1.tar.zst
+Verified OK
+2026-12-16 15:02:02 INF checksum verification status=PASSED
+2026-12-16 15:02:02 INF signature verification status=PASSED
+2026-12-16 15:02:02 INF verification complete status=SUCCESS
+exit code: 0
+
+--- 9c: wrong identity (should fail) ---
+$ <dir>/zarf_v1.1.1_Windows_amd64.exe package verify <dir>/zarf-init-amd64-v1.1.1.tar.zst --certificate-identity https://github.com/attacker/zarf/.github/workflows/release.yml@refs/tags/v1.1.1 --certificate-oidc-issuer https://token.actions.githubusercontent.com
+2026-12-16 15:02:04 INF verifying package source=<dir>/zarf-init-amd64-v1.1.1.tar.zst
+2026-12-16 15:02:05 ERR package verification failed: signature verification failed: failed to verify certificate identity: no matching CertificateIdentity found, last error: expected SAN value "https://github.com/attacker/zarf/.github/workflows/release.yml@refs/tags/v1.1.1", got "https://github.com/zarf-dev/zarf/.github/workflows/release.yml@refs/tags/v1.1.1"
+exit code: 1
+
+--- 9d: same as 9b with --log-format json: lines that are not JSON ---
+Verified OK
