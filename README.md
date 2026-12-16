@@ -4,7 +4,7 @@
 
 I wanted to see for myself what protects that package on the way. So I packaged a real OpenSSF project, **[OpenSSF Scorecard](https://github.com/ossf/scorecard) v5.7.0**, signed it, then tried to break it in a few ways and wrote down what Zarf caught and what it didn't.
 
-Everything ran on my laptop: Windows 11, Docker Desktop, a one-node [kind](https://kind.sigs.k8s.io/) cluster, **Zarf v1.1.0**. When **v1.1.1** came out on 2026-12-16, I also checked its official init package with keyless verification (test 9).
+Everything ran on my laptop: Windows 11, Docker Desktop, a one-node [kind](https://kind.sigs.k8s.io/) cluster, **Zarf v1.1.1** (the current release, out 2026-12-16). I first built the lab on v1.1.0. When v1.1.1 came out I upgraded the cluster with `zarf init`, rebuilt and re-signed the package, and re-ran every test. The results in `results/` are from v1.1.1 and match what v1.1.0 did.
 
 The package ([`zarf.yaml`](zarf.yaml)) holds the Scorecard image, pinned by digest, and a small Kubernetes Job that runs `scorecard version`. That command needs no internet, so it works in the airgap.
 
@@ -22,7 +22,7 @@ The package ([`zarf.yaml`](zarf.yaml)) holds the Scorecard image, pinned by dige
 | 7 | **No Zarf:** point the `ghcr.io/ossf/scorecard:v5.7.0` tag on the node at the alpine image | Kubernetes says the pod runs Scorecard. It actually ran Alpine Linux. Nothing noticed | [link](results/08-retag-without-zarf.txt) |
 | 7b | Same, but the pod asks for the image by **digest** | The pod doesn't start (`ErrImageNeverPull`) instead of running alpine | [link](results/08-retag-without-zarf.txt) |
 | - | My own check script on packages 1, 3, 4 and 5 | PASS, FAIL, FAIL, FAIL | [link](results/verify-offline.txt) |
-| 9a | **Zarf v1.1.1:** verify the official init package with no key, using the signer identity pattern from the docs | Pass. Signed by `zarf-dev/zarf/.github/workflows/release.yml@refs/tags/v1.1.1` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
+| 9a | Verify Zarf's own official init package with **no key**, using the signer identity pattern from the docs | Pass. Signed by `zarf-dev/zarf/.github/workflows/release.yml@refs/tags/v1.1.1` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
 | 9b | Same, with the exact identity from the v1.1.1 release notes | Pass | [link](results/09-init-v1.1.1-keyless-verify.txt) |
 | 9c | Same, but expect a different signer (`github.com/attacker/zarf/...`) | Refused: `expected SAN value ".../attacker/...", got ".../zarf-dev/zarf/..."` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
 | 9d | 9b with `--log-format json` | Every log line is JSON except a bare `Verified OK` | [link](results/09-init-v1.1.1-keyless-verify.txt) |
@@ -68,7 +68,7 @@ I also checked what some projects attach to their latest GitHub release (GitHub 
 | sigstore/cosign v3.1.6 | yes | yes, every file + the checksums file | yes | no |
 | kyverno/kyverno v1.20.0 | yes | yes, every file + the checksums file | yes, signed too | no |
 | open-policy-agent/opa v1.23.2 | yes, one `.sha256` per binary | no | no | no |
-| zarf-dev/zarf v1.1.0 | yes | no signature on `checksums.txt` | yes | no |
+| zarf-dev/zarf v1.1.1 (checked 2026-12-16) | yes | no signature on `checksums.txt` | yes | no |
 
 - cosign and kyverno sign the checksums file, so you verify one signature and then use plain `sha256sum` for the rest.
 - Scorecard is the only one with a provenance file, which says how and where the release was built.
@@ -78,20 +78,23 @@ I also checked what some projects attach to their latest GitHub release (GitHub 
 
 ## Problems I hit (Windows / Docker Desktop)
 
-- **`zarf tools gen-key` needs a real terminal window.** From a scripted shell the password prompt fails with `Incorrect function`, and setting `COSIGN_PASSWORD` doesn't skip it. There's an open issue for a password flag: [zarf-dev/zarf#4739](https://github.com/zarf-dev/zarf/issues/4739).
+- **`zarf tools gen-key` needs a real terminal window.** From a scripted shell the password prompt fails with `Incorrect function`, and setting `COSIGN_PASSWORD` doesn't skip it. There's an open issue for a password flag: [zarf-dev/zarf#4739](https://github.com/zarf-dev/zarf/issues/4739). Still the same in v1.1.1, so for the v1.1.1 run I made both key pairs with `cosign generate-key-pair` (cosign v2.4.1), which reads `COSIGN_PASSWORD`. Zarf uses those keys as they are.
 - **`zarf init` failed twice on 4 GB of RAM.** First a seed-registry timeout (control plane unhealthy, fixed with `docker restart zarf-lab-control-plane`), then `etcdserver: request timed out` (fixed by running init again, it's safe to repeat). The image push during deploy also timed out once, then retried and worked.
 - **`kind load docker-image` failed** with `content digest ... not found` on Docker Desktop. I pulled images straight on the node with `crictl pull` instead.
 - **Blocking only IPv4 isn't an airgap.** My first try still pulled images over IPv6.
 
 ## Run it yourself
 
-You need Docker, kind, kubectl, Zarf v1.1.0 and bash (Git Bash works on Windows).
+You need Docker, kind, kubectl, Zarf v1.1.1 and bash (Git Bash works on Windows).
 
 ```bash
-# 1. two key pairs, kept OUTSIDE this repo (run in a real terminal window)
+# 1. two key pairs, kept OUTSIDE this repo
 mkdir ../keys && cd ../keys
-zarf tools gen-key      # rename to publisher.key / publisher.pub
+zarf tools gen-key      # real terminal window only; rename to publisher.key / publisher.pub
 zarf tools gen-key      # rename to attacker.key / attacker.pub
+# or, from a script:
+#   COSIGN_PASSWORD=... cosign generate-key-pair --output-key-prefix publisher
+#   COSIGN_PASSWORD=... cosign generate-key-pair --output-key-prefix attacker
 cd -
 
 # 2. build and sign the package (needs internet once)

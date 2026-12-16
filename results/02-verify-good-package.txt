@@ -1,8 +1,8 @@
 $ zarf package verify out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst --key publisher.pub
-2026-12-15 17:14:52 INF verifying package source=out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
+2026-12-16 15:13:35 INF verifying package source=out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst
 Verified OK
-2026-12-15 17:14:52 INF checksum verification status=PASSED
-2026-12-15 17:14:52 INF signature verification status=PASSED
-2026-12-15 17:14:52 INF verification complete status=SUCCESS
+2026-12-16 15:13:36 INF checksum verification status=PASSED
+2026-12-16 15:13:36 INF signature verification status=PASSED
+2026-12-16 15:13:36 INF verification complete status=SUCCESS
 exit code: 0
 

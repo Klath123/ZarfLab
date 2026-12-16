@@ -5,20 +5,50 @@ NO - blocked
 --- 6a: deploy the good package ---
 $ zarf package deploy out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst --key publisher.pub --confirm
 Verified OK
-(zarf prints the package zarf.yaml here - removed to keep this short)
-2026-12-15 17:15:49 INF starting deploy package=openssf-scorecard
-2026-12-15 17:15:49 INF waiting for cluster connection
-2026-12-15 17:15:52 INF deploying component name=scorecard
-2026-12-15 17:15:52 INF pushing image name=ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f count=1/1
-2026-12-15 17:15:57 INF image push in progress name=ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f complete=45.1% remaining=36.87 MBs
-2026-12-15 17:16:02 INF image push in progress name=ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f complete=77.1% remaining=15.38 MBs
-2026-12-15 17:16:07 INF image push in progress name=ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f complete=83.4% remaining=11.18 MBs
-2026-12-15 17:16:10 WRN retrying image push error=... net/http: timeout awaiting response headers (my 4 GB VM was slow, it retried and worked)
-2026-12-15 17:16:15 INF image push in progress name=ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f complete=42.5% remaining=38.61 MBs
-2026-12-15 17:16:19 INF done pushing images count=1 duration=26.9s
-2026-12-15 17:16:19 INF processing Helm chart name=raw-openssf-scorecard-scorecard-scorecard source=Zarf-generated
-2026-12-15 17:16:19 INF performing Helm install chart=raw-openssf-scorecard-scorecard-scorecard
-2026-12-15 17:16:19 INF running health checks chart=raw-openssf-scorecard-scorecard-scorecard
+
+kind: ZarfPackageConfig
+metadata:
+  name: openssf-scorecard
+  description: OpenSSF Scorecard v5.7.0, packaged with Zarf to test signing, tampering and offline deploy
+  version: 5.7.0
+  architecture: amd64
+  aggregateChecksum: 90ee7bc214b878510fad5ec5f426d7f5adc25e19a33aa01754271a266d8896c4
+  allowNamespaceOverride: true
+build:
+  architecture: amd64
+  timestamp: Wed, 16 Dec 2026 15:13:27 +0530
+  version: v1.1.1
+  migrations:
+  - scripts-to-actions
+  - pluralize-set-variable
+  signed: true
+  versionRequirements:
+  - version: v0.77.0
+    reason: This package contains multi-platform images preserved by index digest, which require v0.77.0+
+  - version: v0.71.0
+    reason: This package contains a bundle format signature which requires Zarf v0.71.0 or later
+  provenanceFiles:
+  - checksums.txt
+  - zarf.bundle.sig
+components:
+- name: scorecard
+  required: true
+  manifests:
+  - name: scorecard
+    namespace: scorecard
+    files:
+    - manifests/scorecard-job.yaml
+    template: false
+  images:
+  - ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f
+2026-12-16 15:16:43 INF starting deploy package=openssf-scorecard
+2026-12-16 15:16:43 INF waiting for cluster connection
+2026-12-16 15:16:43 INF deploying component name=scorecard
+2026-12-16 15:16:43 INF pushing image name=ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f count=1/1
+2026-12-16 15:16:43 INF done pushing images count=1 duration=500ms
+2026-12-16 15:16:43 INF processing Helm chart name=raw-openssf-scorecard-scorecard-scorecard source=Zarf-generated
+2026-12-16 15:16:43 INF performing Helm install chart=raw-openssf-scorecard-scorecard-scorecard
+2026-12-16 15:16:44 INF running health checks chart=raw-openssf-scorecard-scorecard-scorecard
 exit code: 0
 
 --- what did the Scorecard job run? ---
@@ -37,11 +67,11 @@ GitVersion:    v5.7.0
 
 --- 6b: deploy the one-byte package (test 3) ---
 $ zarf package deploy out/t3-one-byte.tar.zst --key publisher.pub --confirm
-2026-12-15 17:16:42 ERR unable to load package: expected sha256 of <tmp>\images\blobs\sha256\031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e to be 031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e, found ce859a8d7213b6ef06588da8cc31eeb0705f27b97838e70cb2fc88ca235d23b5
+2026-12-16 15:16:51 ERR unable to load package: expected sha256 of <tmp>\images\blobs\sha256\031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e to be 031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e, found ce859a8d7213b6ef06588da8cc31eeb0705f27b97838e70cb2fc88ca235d23b5
 exit code: 1
 
 --- 6c: deploy the fixed-checksums package (test 4) ---
 $ zarf package deploy out/t4-fixed-checksums.tar.zst --key publisher.pub --confirm
-2026-12-15 17:16:45 ERR unable to load package: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
+2026-12-16 15:16:53 ERR unable to load package: signature verification failed: failed to verify signature: could not verify message: invalid signature when validating ASN.1 encoded signature
 exit code: 1
 

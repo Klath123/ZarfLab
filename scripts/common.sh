@@ -3,7 +3,7 @@
 
 set -u
 
-ZARF="${ZARF:-zarf}"                      # path to the zarf binary (v1.1.0)
+ZARF="${ZARF:-zarf}"                      # path to the zarf binary (v1.1.1)
 PKG="out/zarf-package-openssf-scorecard-amd64-5.7.0.tar.zst"
 GOOD_KEY="${GOOD_KEY:-../keys/publisher.pub}"  # the real publisher's public key
 BAD_KEY="${BAD_KEY:-../keys/attacker.pub}"   # some other key (the "attacker")

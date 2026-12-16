@@ -1,6 +1,6 @@
 changing images/blobs/sha256/031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e (adding one '.' at the end)
 $ zarf package verify out/t3-one-byte.tar.zst --key publisher.pub
-2026-12-15 17:15:04 INF verifying package source=out/t3-one-byte.tar.zst
-2026-12-15 17:15:04 ERR package verification failed: expected sha256 of <tmp>\images\blobs\sha256\031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e to be 031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e, found ce859a8d7213b6ef06588da8cc31eeb0705f27b97838e70cb2fc88ca235d23b5
+2026-12-16 15:13:48 INF verifying package source=out/t3-one-byte.tar.zst
+2026-12-16 15:13:48 ERR package verification failed: expected sha256 of <tmp>\images\blobs\sha256\031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e to be 031f8a43c2f22039634550c1670bade084df406f5896d901a798341e4c1ba65e, found ce859a8d7213b6ef06588da8cc31eeb0705f27b97838e70cb2fc88ca235d23b5
 exit code: 1
 
